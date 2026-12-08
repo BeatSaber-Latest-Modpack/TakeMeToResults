@@ -97,7 +97,7 @@ namespace TakeMeToResults.UI
         [UIAction("results-click")]
         private void ResultsClick()
         {
-            if (!(deepestChildFlowCoordinator is SinglePlayerLevelSelectionFlowCoordinator))
+            if (!IsInResultsFlowCoordinator)
             {
                 return;
             }
@@ -132,6 +132,12 @@ namespace TakeMeToResults.UI
         }
 
         [UIValue("button-active")]
-        private bool ButtonActive => levelCollectionNavigationController != null && levelCollectionNavigationController.isActiveAndEnabled && resultsViewController._levelCompletionResults != null;
+        private bool ButtonActive => levelCollectionNavigationController != null && levelCollectionNavigationController.isActiveAndEnabled && resultsViewController._levelCompletionResults != null && IsInResultsFlowCoordinator;
+
+        // The level list is shared with multiplayer, so also require that the solo flow
+        // coordinator the results came from is the one currently shown.
+        private bool IsInResultsFlowCoordinator =>
+            deepestChildFlowCoordinator is SinglePlayerLevelSelectionFlowCoordinator
+            && mainFlowCoordinator.YoungestChildFlowCoordinatorOrSelf() == deepestChildFlowCoordinator;
     }
 }
